@@ -1,0 +1,98 @@
+{
+  "schema": 1,
+  "id": "3ff588dcfd964480959d6d75928abdf2",
+  "suite": "loredex",
+  "source": {
+    "revision": "e537b48a2611992aa32aea31ffe02c0e83e92270",
+    "tracked_changes": false
+  },
+  "scenario": "normal",
+  "started_at": "2026-11-23T17:23:05.968+00:00",
+  "duration_ms": 59000,
+  "exit_code": 1,
+  "status": "failed",
+  "counts": {
+    "passed": 6,
+    "failed": 1,
+    "error": 0,
+    "skipped": 0
+  },
+  "cases": [
+    {
+      "node_id": "tests/loredex/test_library.py::test_cadastro_e_sessao",
+      "name": "LD-01 · Criar conta e preservar sessão em nova aba",
+      "status": "passed",
+      "duration_ms": 12990,
+      "messages": [],
+      "screenshot": null,
+      "screenshot_kind": null,
+      "evidence_note": null
+    },
+    {
+      "node_id": "tests/loredex/test_library.py::test_login_invalido",
+      "name": "LD-02 · Exibir mensagem de credenciais inválidas",
+      "status": "passed",
+      "duration_ms": 3380,
+      "messages": [],
+      "screenshot": null,
+      "screenshot_kind": null,
+      "evidence_note": null
+    },
+    {
+      "node_id": "tests/loredex/test_library.py::test_logout_e_retorno",
+      "name": "LD-03 · Encerrar sessão e entrar novamente",
+      "status": "passed",
+      "duration_ms": 6988,
+      "messages": [],
+      "screenshot": null,
+      "screenshot_kind": null,
+      "evidence_note": null
+    },
+    {
+      "node_id": "tests/loredex/test_library.py::test_obra_manual_persiste",
+      "name": "LD-04 · Cadastrar obra e conferir detalhes em nova aba",
+      "status": "passed",
+      "duration_ms": 7393,
+      "messages": [],
+      "screenshot": "1baee854a8bfae0a81f48a63.png",
+      "screenshot_kind": "checkpoint",
+      "evidence_note": null
+    },
+    {
+      "node_id": "tests/loredex/test_library.py::test_busca_titulo_e_limpeza",
+      "name": "LD-05 · Filtrar biblioteca por título e limpar filtros",
+      "status": "passed",
+      "duration_ms": 7326,
+      "messages": [],
+      "screenshot": "7f7646604f3f11152379e670.png",
+      "screenshot_kind": "checkpoint",
+      "evidence_note": null
+    },
+    {
+      "node_id": "tests/loredex/test_library.py::test_biblioteca_por_conta",
+      "name": "LD-06 · Manter a biblioteca pessoal de cada leitor",
+      "status": "passed",
+      "duration_ms": 13013,
+      "messages": [],
+      "screenshot": null,
+      "screenshot_kind": null,
+      "evidence_note": null
+    },
+    {
+      "node_id": "tests/loredex/test_library.py::test_filtro_por_webnovel",
+      "name": "LD-07 · Oferecer filtro para Webnovel cadastrado",
+      "status": "failed",
+      "duration_ms": 5912,
+      "messages": [
+        {
+          "phase": "call",
+          "text": "tests\\loredex\\test_library.py:180: in test_filtro_por_webnovel\n    assert \"Webnovel\" in names, f\"Obra exibida como Webnovel. Opções do filtro de formato: {names}.\"\nE   AssertionError: Obra exibida como Webnovel. Opções do filtro de formato: ['Qualquer Formato', 'Novel', 'Mangá'].\nE   assert 'Webnovel' in ['Qualquer Formato', 'Novel', 'Mangá']"
+        }
+      ],
+      "screenshot": "41f089c42b05d129c392302a.png",
+      "screenshot_kind": "failure",
+      "evidence_note": null
+    }
+  ],
+  "message": null
+}

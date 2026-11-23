@@ -1,0 +1,20 @@
+{% extends "store.html" %}
+{% block content %}
+<h1>Catálogo</h1>
+<div class="products">
+  {% for sku, product in products.items() %}
+    <article class="card" data-testid="product-{{ sku }}">
+      <h2>{{ product.name }}</h2>
+      <p>{{ product.detail }}</p>
+      <strong class="price" data-testid="price-{{ sku }}">{{ product.price|brl }}</strong>
+      <form method="post" action="{{ url_for('add', sku=sku) }}">
+        <label for="quantity-{{ sku }}">Quantidade</label>
+        <div class="add">
+          <input type="number" id="quantity-{{ sku }}" name="quantidade" data-testid="quantity-{{ sku }}" value="1" min="1" max="9" required>
+          <button data-testid="add-{{ sku }}">Adicionar</button>
+        </div>
+      </form>
+    </article>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "store.html" %}
+{% block title %}Finalizar compra | Estação Café{% endblock %}
+{% block content %}
+<h1>Finalizar compra</h1>
+<div class="card checkout">
+  <p class="total">Total <strong data-testid="checkout-total">{{ total|brl }}</strong></p>
+  {% if error %}<p class="notice" role="alert">{{ error }}</p>{% endif %}
+  <form method="post">
+    <label for="nome">Nome</label>
+    <input id="nome" name="nome" data-testid="checkout-name" value="{{ name }}" maxlength="80" required>
+    <label for="email">E-mail</label>
+    <input type="email" id="email" name="email" data-testid="checkout-email" value="{{ email }}" maxlength="254" required>
+    <button data-testid="confirm-order">Confirmar pedido</button>
+  </form>
+</div>
+{% endblock %}

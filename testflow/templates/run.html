@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}{{ run_name(run) }} | TestFlow{% endblock %}
+{% block content %}
+<a class="back" href="{{ url_for('home') }}"><span aria-hidden="true">‹</span> Voltar às execuções</a>
+<header class="intro detail-intro">
+  <div>
+    <h1>{{ run_name(run) }}</h1>
+    <p>Execução {{ run.id[:8] }} · <time datetime="{{ run.started_at }}">{{ run.started_at|local_time }}</time> · {{ run.duration_ms|duration }}</p>
+  </div>
+  <span class="badge {{ run.status }}">{{ run_labels[run.status] }}</span>
+</header>
+{% if run.message %}<p class="notice" role="status">{{ run.message }}</p>{% endif %}
+{% if run.source %}
+  <p class="source">Revisão testada <code>{{ run.source.revision }}</code>{% if run.source.tracked_changes %} · com alterações locais em arquivos versionados{% endif %}</p>
+{% endif %}
+<section class="detail" aria-labelledby="casos">
+  <header class="section-head">
+    <div>
+      <h2 id="casos">Casos de teste</h2>
+      <p>{{ run.counts.passed }} de {{ total }} passaram · código de saída {{ run.exit_code }}</p>
+    </div>
+    <nav class="files" aria-label="Baixar relatórios">
+      {% for name, label in files.items() %}<a href="{{ url_for('download', run_id=run.id, filename=name) }}">{{ label }} <span aria-hidden="true">↓</span></a>{% endfor %}
+    </nav>
+  </header>
+  {% if run.cases %}
+    <ul class="panel case-list">
+      {% for case in run.cases|sort(attribute="status") %}
+        <li class="case{% if case.status in ['failed','error'] %} failure{% endif %}">
+          <div class="case-head">
+            <h3>{{ case.name }}</h3>
+            <span class="elapsed">{{ case.duration_ms|duration }}</span>
+            <span class="badge {{ case.status }}">{{ case_labels[case.status] }}</span>
+          </div>
+          {% if case.screenshot %}
+            <figure class="capture">
+              {% set screenshot_url = url_for('screenshot', run_id=run.id, filename=case.screenshot) %}
+              <a href="{{ screenshot_url }}"><img src="{{ screenshot_url }}" alt="{{ 'Página do navegador ao concluir o teste' if case.screenshot_kind|default('failure') == 'checkpoint' else 'Página do navegador no momento da falha' }}" loading="lazy"></a>
+              <figcaption><a href="{{ screenshot_url }}">Abrir captura em tamanho original</a></figcaption>
+            </figure>
+          {% endif %}
+          {% if case.evidence_note %}<p class="evidence-note">{{ case.evidence_note }}</p>{% endif %}
+          {% for evidence in case.messages %}
+            <details{% if loop.first and case.status == 'failed' %} open{% endif %}>
+              <summary>{{ phases[evidence.phase] }} · diagnóstico do Pytest</summary>
+              <pre>{{ evidence.text }}</pre>
+            </details>
+          {% endfor %}
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <div class="panel empty">A execução terminou sem registrar casos de teste.</div>
+  {% endif %}
+</section>
+{% endblock %}

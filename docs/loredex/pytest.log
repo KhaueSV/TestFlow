@@ -1,0 +1,16 @@
+......F                                                                  [100%]
+================================== FAILURES ===================================
+__________________________ test_filtro_por_webnovel ___________________________
+tests\loredex\test_library.py:180: in test_filtro_por_webnovel
+    assert "Webnovel" in names, f"Obra exibida como Webnovel. Opções do filtro de formato: {names}."
+E   AssertionError: Obra exibida como Webnovel. Opções do filtro de formato: ['Qualquer Formato', 'Novel', 'Mangá'].
+E   assert 'Webnovel' in ['Qualquer Formato', 'Novel', 'Mangá']
+============================== warnings summary ===============================
+tests/loredex/test_library.py::test_cadastro_e_sessao
+  tests\loredex\test_library.py:81: UserWarning: O navegador repetiu a navegação inicial porque a interface ainda não carregou.
+    navigate(driver, base_url)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/loredex/test_library.py::test_filtro_por_webnovel - AssertionErr...
+1 failed, 6 passed, 1 warning in 58.24s

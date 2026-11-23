@@ -1,0 +1,68 @@
+name: TestFlow
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: "requirements*.txt"
+      - name: Testes unitários
+        run: |
+          python -m pip install -r requirements-test.txt
+          python -m pytest tests/unit -q
+      - name: Iniciar painel
+        run: docker compose up --build --wait dashboard
+      - name: Suíte de navegador normal
+        run: docker compose run --build --rm runner run
+      - name: Demonstrar falha e captura
+        run: |
+          status=0
+          docker compose run --rm runner run --cenario regressao || status=$?
+          test "$status" -eq 1
+      - name: Exportar evidências
+        if: always()
+        run: |
+          mkdir -p artifacts
+          docker compose cp dashboard:/app/artifacts/. ./artifacts || true
+      - name: Conferir resultados e captura
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from xml.etree import ElementTree
+
+          entries = [(path.parent, json.loads(path.read_text(encoding="utf-8")))
+                     for path in Path("artifacts").glob("*/run.json")]
+          scenarios = {entry["scenario"]: (folder, entry) for folder, entry in entries}
+          assert set(scenarios) == {"normal", "regressao"}, scenarios.keys()
+          normal_dir, normal = scenarios["normal"]
+          assert normal["counts"] == {"passed": 6, "failed": 0, "error": 0, "skipped": 0}
+          assert ElementTree.parse(normal_dir / "junit.xml").find(".//testsuite").get("tests") == "6"
+          regression_dir, regression = scenarios["regressao"]
+          assert regression["counts"] == {"passed": 5, "failed": 1, "error": 0, "skipped": 0}
+          failed = next(case for case in regression["cases"] if case["status"] == "failed")
+          assert "test_confirmacao_mantem_total_do_carrinho" in failed["node_id"]
+          assert (regression_dir / "screenshots" / failed["screenshot"]).is_file()
+          assert "data:image/png;base64," in (regression_dir / "report.html").read_text(encoding="utf-8")
+          PY
+      - name: Disponibilizar relatórios
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: testflow-relatorios
+          path: artifacts/
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Encerrar serviços
+        if: always()
+        run: docker compose --profile tools down

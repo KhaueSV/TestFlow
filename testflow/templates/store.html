@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Estação Café{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='store.css') }}">
+</head>
+<body>
+  <header class="top">
+    <nav class="wrapper" aria-label="Menu da loja">
+      <a class="brand" href="{{ url_for('catalog') }}">Estação Café</a>
+      <a data-testid="cart-link" href="{{ url_for('cart') }}">Carrinho <span data-testid="cart-count">{{ cart_count }}</span></a>
+    </nav>
+  </header>
+  <main class="wrapper">
+    {% for message in get_flashed_messages() %}<p class="notice" role="status">{{ message }}</p>{% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Execuções | TestFlow{% endblock %}
+{% block content %}
+<header class="intro">
+  <h1>Execuções de teste</h1>
+  <p>Acompanhe o histórico e as evidências das suítes de navegador.</p>
+</header>
+<dl class="metrics">
+  <div><dt>Total de execuções</dt><dd>{{ total }}</dd></div>
+  <div class="positive"><dt>Aprovadas</dt><dd>{{ summary.passed }}</dd></div>
+  <div class="negative"><dt>Com falhas ou erros</dt><dd>{{ summary.failed + summary.error }}</dd></div>
+</dl>
+<section class="history" aria-labelledby="historico">
+  <nav class="filters suite-filters" aria-label="Filtrar por suíte">
+    <a href="{{ url_for('home') }}"{% if selected_suite == 'all' %} aria-current="page"{% endif %}>Todas as suítes</a>
+    {% for key, label in suites.items() %}
+      <a href="{{ url_for('home', suite=key) }}"{% if selected_suite == key %} aria-current="page"{% endif %}>{{ label }}</a>
+    {% endfor %}
+  </nav>
+  <div class="section-head">
+    <h2 id="historico">Histórico recente</h2>
+    <nav class="filters" aria-label="Filtrar histórico">
+      <a href="{{ url_for('home', suite=selected_suite) }}"{% if active == 'all' %} aria-current="page"{% endif %}>Todos os estados</a>
+      {% for status in run_labels %}
+        {% if summary[status] or active == status %}
+          <a href="{{ url_for('home', suite=selected_suite, status=status) }}"{% if active == status %} aria-current="page"{% endif %}>
+            {{ {'passed':'Aprovadas', 'failed':'Com falhas', 'error':'Com erro', 'skipped':'Ignoradas'}[status] }}
+          </a>
+        {% endif %}
+      {% endfor %}
+    </nav>
+  </div>
+  {% if runs %}
+    <div class="panel">
+      <ul class="run-list">
+        {% for run in runs %}
+          <li>
+            <a href="{{ url_for('detail', run_id=run.id) }}">
+              <div class="scenario"><strong>{{ run_name(run) }}</strong><small>{{ suites[run.suite] }} · <time datetime="{{ run.started_at }}">{{ run.started_at|local_time }}</time></small></div>
+              <span class="passing"><b>{{ run.counts.passed }}/{{ run.counts.values()|sum }}</b> passaram</span>
+              <span class="elapsed">{{ run.duration_ms|duration }}</span>
+              <span class="run-state"><span class="badge {{ run.status }}">{{ run_labels[run.status] }}</span><span class="chevron" aria-hidden="true">›</span></span>
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% else %}
+    <div class="panel empty">
+      <p>{{ 'Nenhuma execução registrada.' if active == 'all' else 'Nenhuma execução com este estado.' }}</p>
+      {% if active == 'all' %}<p>Na pasta do projeto, rode <code>python -m testflow run</code> e atualize a página.</p>{% endif %}
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

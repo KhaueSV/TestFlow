@@ -1,0 +1,10 @@
+{% extends "store.html" %}
+{% block title %}Pedido confirmado | Estação Café{% endblock %}
+{% block content %}
+<h1 data-testid="confirmation">Pedido confirmado</h1>
+<div class="card checkout">
+  <p>Obrigado pela compra, {{ order.name }}.</p>
+  <p class="total">Total cobrado <strong data-testid="confirmed-total">{{ order.total|brl }}</strong></p>
+  <a class="back" href="{{ url_for('catalog') }}">Voltar ao catálogo</a>
+</div>
+{% endblock %}

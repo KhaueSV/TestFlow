@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; base-uri 'none'">
+  <title>TestFlow | Relatório {{ run.id[:8] }}</title>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;color:#1c2342;background:#f5f6fb;font:16px/1.55 system-ui,sans-serif}
+    main{width:min(850px,calc(100% - 36px));margin:32px auto 58px}
+    header{padding:24px;background:#232850;color:#fff;border-radius:12px;margin-bottom:24px}
+    h1{margin:6px 0;font-size:clamp(29px,6vw,40px);line-height:1.13}
+    h2{margin:0 0 11px}
+    h3{margin:0;font-size:16px}
+    p{margin:4px 0}
+    article{padding:15px 18px;background:#fff;border:1px solid #d8ddef;border-radius:9px;margin-bottom:9px}
+    article div{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px 14px}
+    .passed{color:#07563e}.failed,.error{color:#8e2a32}.skipped{color:#47516d}
+    .info{color:#ced3ee;font-size:14px}
+    img{display:block;width:min(100%,530px);height:auto;border:1px solid #d8ddef;border-radius:8px;margin-top:11px}
+    details{margin-top:10px}
+    pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;background:#f0f2fa;padding:10px;border-radius:6px}
+    @media print{body{background:#fff}header{color:#1c2342;background:#fff;border:1px solid #d8ddef}.info{color:#47516d}article{break-inside:avoid}}
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div>TestFlow · Relatório de execução</div>
+    <h1>{{ run_name(run) }}</h1>
+    <p>{{ run_labels[run.status] }} · {{ run.counts.passed }} de {{ run.counts.values()|sum }} passaram</p>
+    <p class="info">{{ run.id[:8] }} · {{ run.started_at|local_time }} · {{ run.duration_ms|duration }} · código de saída {{ run.exit_code }}</p>
+    {% if run.source %}<p class="info">Revisão {{ run.source.revision }}{% if run.source.tracked_changes %} · com alterações locais em arquivos versionados{% endif %}</p>{% endif %}
+  </header>
+  {% if run.message %}<p>{{ run.message }}</p>{% endif %}
+  <h2>Casos de teste</h2>
+  {% for case in run.cases|sort(attribute="status") %}
+    <article>
+      <div><h3>{{ case.name }}</h3><strong class="{{ case.status }}">{{ case_labels[case.status] }} · {{ case.duration_ms|duration }}</strong></div>
+      {% if case.screenshot in images %}
+        <img src="data:image/png;base64,{{ images[case.screenshot] }}" alt="{{ 'Página do navegador ao concluir o teste' if case.screenshot_kind|default('failure') == 'checkpoint' else 'Página do navegador no momento da falha' }}">
+      {% endif %}
+      {% if case.evidence_note %}<p>{{ case.evidence_note }}</p>{% endif %}
+      {% for evidence in case.messages %}
+        <details><summary>{{ phases[evidence.phase] }} · diagnóstico do Pytest</summary><pre>{{ evidence.text }}</pre></details>
+      {% endfor %}
+    </article>
+  {% else %}
+    <p>A execução terminou sem registrar casos de teste.</p>
+  {% endfor %}
+</main>
+</body>
+</html>

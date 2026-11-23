@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}TestFlow{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+</head>
+<body>
+  <a class="skip" href="#conteudo">Ir para o conteúdo</a>
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="{{ url_for('home') }}"><span class="mark" aria-hidden="true">›_</span>TestFlow</a>
+      <a class="home-link" href="{{ url_for('home') }}">Execuções</a>
+    </div>
+  </header>
+  <main class="wrap main" id="conteudo">
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>
