@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["schema", "id", "scenario", "started_at", "duration_ms", "exit_code", "status", "counts", "cases", "message"],
+  "properties": {
+    "schema": {"const": 1},
+    "id": {"type": "string", "pattern": "^[0-9a-f]{32}$"},
+    "suite": {"enum": ["cafe", "loredex"]},
+    "source": {"type": ["object", "null"]},
+    "scenario": {"enum": ["normal", "regressao"]},
+    "started_at": {"type": "string", "format": "date-time"},
+    "duration_ms": {"type": "integer", "minimum": 0},
+    "exit_code": {"type": "integer"},
+    "status": {"$ref": "#/$defs/status"},
+    "counts": {
+      "type": "object", "required": ["passed", "failed", "error", "skipped"],
+      "patternProperties": {"^(passed|failed|error|skipped)$": {"type": "integer", "minimum": 0}},
+      "additionalProperties": false
+    },
+    "message": {"type": ["string", "null"]},
+    "cases": {"type": "array", "items": {"$ref": "#/$defs/case"}}
+  },
+  "$defs": {
+    "status": {"enum": ["passed", "failed", "error", "skipped"]},
+    "case": {
+      "type": "object",
+      "required": ["node_id", "name", "status", "duration_ms", "messages", "screenshot", "evidence_note"],
+      "properties": {
+        "node_id": {"type": "string", "minLength": 1},
+        "name": {"type": "string", "minLength": 1},
+        "status": {"$ref": "#/$defs/status"},
+        "duration_ms": {"type": "integer", "minimum": 0},
+        "messages": {
+          "type": "array", "items": {
+            "type": "object", "required": ["phase", "text"],
+            "properties": {"phase": {"enum": ["setup", "call", "teardown"]}, "text": {"type": "string"}}
+          }
+        },
+        "screenshot": {"anyOf": [{"type": "null"}, {"type": "string", "pattern": "^[0-9a-f]{24}\\.png$"}]},
+        "screenshot_kind": {"enum": [null, "failure", "checkpoint"]},
+        "evidence_note": {"type": ["string", "null"]},
+        "evidence": {
+          "type": "object", "required": ["sha256", "size", "mime", "input_sha256"], "additionalProperties": false,
+          "properties": {
+            "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "size": {"type": "integer", "minimum": 8, "maximum": 16777216},
+            "mime": {"const": "image/png"},
+            "input_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+          }
+        },
+        "timeline": {
+          "type": "object",
+          "required": ["url", "viewport", "console_levels", "network"],
+          "additionalProperties": false,
+          "properties": {
+            "url": {"$ref": "#/$defs/redacted_url"},
+            "viewport": {"type": ["array", "null"], "minItems": 2, "maxItems": 2, "items": {"type": "integer", "minimum": 0}},
+            "console_levels": {"type": "array", "maxItems": 30, "items": {"enum": ["DEBUG", "INFO", "WARNING", "SEVERE"]}},
+            "network": {
+              "type": "array", "maxItems": 30, "items": {
+                "type": "object", "required": ["url", "status"], "additionalProperties": false,
+                "properties": {"url": {"$ref": "#/$defs/redacted_url"}, "status": {"type": "integer", "minimum": 100, "maximum": 599}}
+              }
+            }
+          }
+        }
+      }
+    },
+    "redacted_url": {"anyOf": [{"type": "null"}, {"type": "string", "pattern": "^http://127\\.0\\.0\\.1(:[0-9]{1,5})?/(up|cart|checkout|catalog|confirmation|api/…|…)?$"}]}
+  }
+}

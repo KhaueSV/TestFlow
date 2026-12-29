@@ -66,3 +66,33 @@ jobs:
       - name: Encerrar serviços
         if: always()
         run: docker compose --profile tools down
+  supply-chain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - run: docker build --target runner -t testflow-ci:${{ github.sha }} .
+      - name: Exportar inventário CycloneDX da imagem
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          version: v0.77.0
+          scan-type: image
+          image-ref: testflow-ci:${{ github.sha }}
+          format: cyclonedx
+          output: testflow.cdx.json
+      - name: Verificar dependências instaladas e pacotes do sistema
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          skip-setup-trivy: true
+          scan-type: image
+          image-ref: testflow-ci:${{ github.sha }}
+          scanners: vuln
+          severity: CRITICAL
+          exit-code: '1'
+      - name: Publicar SBOM
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: testflow-sbom
+          path: testflow.cdx.json
+          if-no-files-found: error

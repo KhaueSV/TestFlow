@@ -42,6 +42,7 @@
         <img src="data:image/png;base64,{{ images[case.screenshot] }}" alt="{{ 'Página do navegador ao concluir o teste' if case.screenshot_kind|default('failure') == 'checkpoint' else 'Página do navegador no momento da falha' }}">
       {% endif %}
       {% if case.evidence_note %}<p>{{ case.evidence_note }}</p>{% endif %}
+      {% include "timeline.html" %}
       {% for evidence in case.messages %}
         <details><summary>{{ phases[evidence.phase] }} · diagnóstico do Pytest</summary><pre>{{ evidence.text }}</pre></details>
       {% endfor %}

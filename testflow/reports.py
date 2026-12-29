@@ -4,6 +4,7 @@ import base64
 
 from flask import Flask, render_template
 
+from .captures import verified_capture
 from .records import CASE_LABELS, PHASES, RUN_LABELS, SUITES, display_duration, display_time, run_name
 
 
@@ -21,9 +22,8 @@ def render_report(run, staging):
     for case in run["cases"]:
         filename = case["screenshot"]
         if filename:
-            image = staging / "screenshots" / filename
-            if image.is_file():
-                images[filename] = base64.b64encode(image.read_bytes()).decode("ascii")
+            if data := verified_capture(staging / "screenshots", case):
+                images[filename] = base64.b64encode(data).decode("ascii")
     with app.app_context():
         text = render_template("report.html", run=run, images=images)
     (staging / "report.html").write_text(text, encoding="utf-8")

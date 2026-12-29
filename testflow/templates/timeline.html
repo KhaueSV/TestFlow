@@ -1,0 +1,11 @@
+{% if case.timeline %}
+  <details>
+    <summary>Diagnóstico do navegador</summary>
+    {% if case.timeline.url %}<p>{{ case.timeline.url }}</p>{% endif %}
+    {% if case.timeline.viewport %}<p>Viewport de {{ case.timeline.viewport|join(' × ') }} pixels</p>{% endif %}
+    {% if case.timeline.console_levels %}<p>Níveis do console: {{ case.timeline.console_levels|join(', ') }}</p>{% endif %}
+    {% if case.timeline.network %}<ul>
+      {% for event in case.timeline.network %}<li>HTTP {{ event.status }} · {{ event.url }}</li>{% endfor %}
+    </ul>{% endif %}
+  </details>
+{% endif %}

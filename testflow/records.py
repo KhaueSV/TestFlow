@@ -3,9 +3,12 @@
 import json
 import os
 import re
+from collections import Counter
 from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
+
+from jsonschema import Draft202012Validator, ValidationError
 
 ROOT = Path(__file__).resolve().parent.parent
 RUN_ID = re.compile(r"[0-9a-f]{32}")
@@ -15,6 +18,19 @@ RUN_LABELS = {"passed": "Aprovada", "failed": "Com falhas", "error": "Com erro",
 SCENARIOS = {"normal": "Normal", "regressao": "Regressão simulada"}
 SUITES = {"cafe": "Estação Café", "loredex": "LoreDex"}
 PHASES = {"setup": "Preparação", "call": "Execução", "teardown": "Encerramento"}
+RUN_SCHEMA = json.loads(Path(__file__).with_name("run-schema.json").read_text(encoding="utf-8"))
+Draft202012Validator.check_schema(RUN_SCHEMA)
+RUN_VALIDATOR = Draft202012Validator(RUN_SCHEMA, format_checker=Draft202012Validator.FORMAT_CHECKER)
+
+
+def validate_run(data):
+    RUN_VALIDATOR.validate(data)
+    # Parse explicitly even when the optional JSON Schema date-time checker is absent.
+    if datetime.fromisoformat(data["started_at"]).utcoffset() is None:
+        raise ValueError("A execução precisa registrar o fuso horário do início.")
+    cases = Counter(case["status"] for case in data["cases"])
+    if any(cases[status] != count for status, count in data["counts"].items()):
+        raise ValueError("As contagens não correspondem aos casos da execução.")
 
 
 def artifacts_root():
@@ -41,17 +57,12 @@ def read_run(root, run_id):
         return None
     try:
         data = json.loads((root / run_id / "run.json").read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+        validate_run(data)
+    except (OSError, ValueError, ValidationError):
         return None
-    if not isinstance(data, dict) or data.get("schema") != 1 or data.get("id") != run_id:
-        return None
-    if data.get("status") not in RUN_LABELS or data.get("scenario") not in SCENARIOS:
-        return None
-    if not {"started_at", "duration_ms", "exit_code", "counts", "cases", "message"} <= data.keys():
+    if data["id"] != run_id:
         return None
     data.setdefault("suite", "cafe")
-    if data["suite"] not in SUITES:
-        return None
     data.setdefault("source", None)
     return data
 

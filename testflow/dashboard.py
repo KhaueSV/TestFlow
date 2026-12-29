@@ -1,8 +1,9 @@
 """Read-only dashboard for runs published by the command-line runner."""
 
-from flask import Flask, abort, render_template, request, send_from_directory
+from flask import Flask, Response, abort, render_template, request, send_from_directory
 
-from .records import RUN_LABELS, SCREENSHOT, SUITES, artifacts_root, list_runs, read_run
+from .captures import verified_capture
+from .records import RUN_LABELS, SUITES, artifacts_root, list_runs, read_run
 from .reports import register_presentation
 
 FILES = {
@@ -74,8 +75,13 @@ def create_app(root=None):
     @app.get("/runs/<run_id>/screenshots/<filename>")
     def screenshot(run_id, filename):
         run = find_run(run_id)
-        if not SCREENSHOT.fullmatch(filename) or not any(case["screenshot"] == filename for case in run["cases"]):
+        case = next((case for case in run["cases"] if case["screenshot"] == filename), None)
+        if case is None:
             abort(404)
-        return send_from_directory(root / run_id / "screenshots", filename, mimetype="image/png")
+        data = verified_capture(root / run_id / "screenshots", case)
+        if data is None:
+            abort(404)
+        headers = {"X-Evidence-SHA256": case["evidence"]["sha256"]} if "evidence" in case else {}
+        return Response(data, mimetype="image/png", headers=headers)
 
     return app

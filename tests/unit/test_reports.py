@@ -3,6 +3,7 @@ import json
 import pytest
 
 from testflow.dashboard import create_app
+from testflow.captures import capture_metadata
 from testflow.records import list_runs
 from testflow.reports import render_report
 from testflow.runner import classify_run
@@ -90,3 +91,18 @@ def test_suite_filter_reads_old_runs_and_exposes_git_revision(published):
         assert "Simulado LoreDex" in page
         assert "Regressão simulada" not in page
         assert source["revision"] in browser.get(f"/runs/{new_id}").text
+
+
+def test_download_rejects_capture_modified_after_publication(published):
+    root = published / RUN_ID
+    screenshot = root / "screenshots" / SCREENSHOT
+    run_file = root / "run.json"
+    run = json.loads(run_file.read_text(encoding="utf-8"))
+    case = run["cases"][0]
+    case["evidence"] = capture_metadata(screenshot.read_bytes(), case["node_id"])
+    run_file.write_text(json.dumps(run), encoding="utf-8")
+    with create_app(published).test_client() as browser:
+        url = f"/runs/{RUN_ID}/screenshots/{SCREENSHOT}"
+        assert browser.get(url).headers["X-Evidence-SHA256"] == case["evidence"]["sha256"]
+        screenshot.write_bytes(screenshot.read_bytes() + b"edited")
+        assert browser.get(url).status_code == 404

@@ -8,7 +8,11 @@ O TestFlow executa suítes de navegador e organiza as evidências por projeto. A
 
 ## Execute o simulado LoreDex
 
-Prepare uma cópia local de [KhaueSV/LoreDex](https://github.com/KhaueSV/LoreDex) com Git, PHP e PHP CGI com `pdo_sqlite`, Composer e Node.js compatível com o Vite. Os executáveis `php` e `php-cgi` devem estar no PATH. Na pasta do LoreDex, rode `composer install`, `npm ci` e `npm run build`. Use uma cópia dedicada com o build do Vite em `public/build`.
+Prepare um checkout de [KhaueSV/LoreDex](https://github.com/KhaueSV/LoreDex) com Git, PHP CLI com `pdo_sqlite`, Composer e Node.js compatível com o Vite. Na pasta do LoreDex, rode `composer install`, `npm ci` e `npm run build`. Use o build do Vite em `public/build`.
+
+O TestFlow prepara uma cópia temporária com SQLite e sessões locais. As migrações rodam nessa cópia, e o servidor embutido do PHP atende somente no loopback. O servidor e os arquivos temporários são encerrados ao sair da fixture.
+
+Use `python -m testflow run --suite ambas --checkout CAMINHO` para executar as duas suítes em paralelo. Cada uma cria sua própria execução e publica seus próprios artefatos. O cenário escolhido se aplica ao Estação Café, enquanto o LoreDex usa o cenário normal.
 
 Na pasta do TestFlow, com as dependências de teste instaladas, execute o perfil abaixo. Substitua `..\LoreDex` pelo caminho da sua cópia.
 
@@ -120,6 +124,7 @@ flowchart LR
 | `tests/loredex/test_library.py` | Casos de cadastro, sessão, biblioteca e filtros do LoreDex. |
 | `testflow/loredex.py` | Registra a revisão Git, migra o SQLite temporário e gerencia o servidor do simulado. |
 | `testflow/pytest_plugin.py` | Coleta os resultados e as capturas no momento da falha. |
+| `testflow/run-schema.json` | Contrato validado antes de publicar um resultado e na leitura do histórico. |
 | `testflow/runner.py` | Inicia o Pytest, consolida os resultados e publica os artefatos. |
 | `testflow/dashboard.py` | Carrega o histórico, aplica filtros e entrega os relatórios e as capturas. |
 | `testflow/reports.py` | Empacota as imagens e renderiza o relatório HTML independente. |

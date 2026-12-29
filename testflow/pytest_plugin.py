@@ -7,6 +7,9 @@ from pathlib import Path
 import pytest
 from selenium.common.exceptions import TimeoutException, WebDriverException
 
+from .captures import capture_metadata, read_capture
+from .timeline import collect_timeline
+
 PRIORITY = {"passed": 0, "skipped": 1, "failed": 2, "error": 3}
 
 
@@ -54,9 +57,10 @@ class Evidence:
         if PRIORITY[state] > PRIORITY[case["status"]]:
             case["status"] = state
         if report.failed or report.skipped:
+            exception_type = call.excinfo.type.__name__ if call.excinfo is not None else "Sem diagnóstico"
             case["messages"].append({
                 "phase": report.when,
-                "text": report.longreprtext[:18000],
+                "text": f"{exception_type} na linha {report.location[1] + 1} do caso de teste.",
             })
         checkpoint = report.when == "call" and report.passed and item.get_closest_marker("evidencia")
         if (report.failed or checkpoint) and not case["screenshot"]:
@@ -64,14 +68,17 @@ class Evidence:
             if driver is None or report.when == "teardown":
                 case["evidence_note"] = "O navegador não estava disponível para captura nesta etapa."
             else:
+                case["timeline"] = collect_timeline(driver)
                 filename = hashlib.sha256(report.nodeid.encode("utf-8")).hexdigest()[:24] + ".png"
                 try:
                     captured = driver.save_screenshot(str(self.images / filename))
                 except (WebDriverException, OSError):
                     captured = False
-                if captured:
+                data = read_capture(self.images, filename) if captured else None
+                if data:
                     case["screenshot"] = filename
                     case["screenshot_kind"] = "failure" if report.failed else "checkpoint"
+                    case["evidence"] = capture_metadata(data, report.nodeid)
                     case["evidence_note"] = None
                 else:
                     case["evidence_note"] = "O navegador não conseguiu salvar a captura."

@@ -41,6 +41,7 @@ def driver(pytestconfig):
     options.add_argument("--window-size=1120,760")
     options.add_argument("--lang=pt-BR")
     options.add_argument("--no-proxy-server")
+    options.set_capability("goog:loggingPrefs", {"browser": "ALL", "performance": "ALL"})
     loredex = pytestconfig.getoption("--tf-loredex-checkout")
     if loredex:
         options.add_argument("--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1")
